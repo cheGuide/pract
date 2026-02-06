@@ -1,0 +1,33 @@
+# Файл: config/real-iptables-rules.txt
+# Реальные правила, устанавливаемые HackPi (сохранение: sudo iptables-save)
+
+*nat
+:PREROUTING ACCEPT [0:0]
+:INPUT ACCEPT [0:0]
+:OUTPUT ACCEPT [0:0]
+:POSTROUTING ACCEPT [0:0]
+:HACKPI_POSTROUTING - [0:0]
+-A PREROUTING -i usb0 -p udp --dport 53 -j DNAT --to-destination 192.168.1.1:53
+-A PREROUTING -i usb0 -p tcp --dport 53 -j DNAT --to-destination 192.168.1.1:53
+-A POSTROUTING -j HACKPI_POSTROUTING
+-A HACKPI_POSTROUTING -o usb0 -j MASQUERADE
+COMMIT
+
+*filter
+:INPUT ACCEPT [0:0]
+:FORWARD ACCEPT [0:0]
+:OUTPUT ACCEPT [0:0]
+:HACKPI_INPUT - [0:0]
+:HACKPI_FORWARD - [0:0]
+-A INPUT -i usb0 -j HACKPI_INPUT
+-A FORWARD -i usb0 -j HACKPI_FORWARD
+-A HACKPI_INPUT -p udp --dport 53 -j ACCEPT
+-A HACKPI_INPUT -p tcp --dport 53 -j ACCEPT
+-A HACKPI_INPUT -p udp --dport 67 -j ACCEPT
+-A HACKPI_INPUT -p udp --dport 68 -j ACCEPT
+-A HACKPI_INPUT -p tcp --dport 80 -j ACCEPT
+-A HACKPI_INPUT -p tcp --dport 443 -j ACCEPT
+-A HACKPI_INPUT -p tcp --dport 445 -j ACCEPT
+-A HACKPI_INPUT -p tcp --dport 139 -j ACCEPT
+-A HACKPI_FORWARD -i usb0 -o usb0 -j ACCEPT
+COMMIT
